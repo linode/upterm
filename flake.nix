@@ -7,8 +7,11 @@
     let
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      # Matches the version the goreleaser build stamps; "dev" for a bare checkout.
-      version = self.shortRev or self.dirtyShortRev or "dev";
+      # The latest release this fork's changes are based on, as `upterm version`
+      # must print a semantic version: action-upterm reads it to gate features.
+      # The revision follows, so a build says which source it came from.
+      baseVersion = "0.40.1-exec";
+      version = "${baseVersion}.g${self.shortRev or self.dirtyShortRev or "dev"}";
     in
     {
       packages = forAll (pkgs: {
